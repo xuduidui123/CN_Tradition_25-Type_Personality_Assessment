@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黄帝内经 · 二十五形人测试</title>
+    <style>
+        :root {
+            --wood: #5a8a6a; --fire: #c45c4a; --earth: #c9a84c; --metal: #8a9aaa; --water: #4a6e8a;
+            --ink: #2c2c2c; --paper: #f7f4f0; --gold: #bfa065;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--paper); color: var(--ink); overflow-x: hidden; min-height: 100vh;
+        }
+        .container { max-width: 480px; margin: 0 auto; padding: 0 20px; position: relative; }
+        .bg-pattern {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(#e0d8cf 1px, transparent 1px);
+            background-size: 24px 24px; opacity: .4; z-index: -1;
+        }
+        .welcome-screen { text-align: center; padding: 60px 0 40px; animation: fadeIn .8s ease; }
+        .logo-mark {
+            width: 80px; height: 80px; margin: 0 auto 24px;
+            border: 2px solid var(--gold); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: var(--gold); position: relative;
+        }
+        .logo-mark::after { content: ''; position: absolute; inset: -6px; border: 1px solid var(--gold); border-radius: 50%; opacity: .4; }
+        h1 { font-size: 26px; font-weight: 600; letter-spacing: 2px; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; color: #8a8279; margin-bottom: 40px; letter-spacing: 1px; }
+        .classic-quote {
+            background: #fff; border-left: 3px solid var(--gold); padding: 16px 20px;
+            font-size: 13px; color: #5c554d; line-height: 1.8; text-align: left; margin-bottom: 40px;
+            border-radius: 0 8px 8px 0; box-shadow: 0 2px 12px rgba(0,0,0,.04);
+        }
+        .btn-primary {
+            display: inline-block; width: 100%; padding: 16px; background: var(--ink); color: var(--paper);
+            border: none; border-radius: 8px; font-size: 16px; letter-spacing: 2px; cursor: pointer; transition: all .3s;
+        }
+        .btn-primary:active { transform: scale(.98); opacity: .9; }
+        .progress-bar { height: 3px; background: #e0d8cf; margin: 20px 0 30px; border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; transition: width .4s ease; }
+        .question-counter { font-size: 12px; color: #9a938a; margin-bottom: 8px; text-align: center; }
+        .quiz-screen { display: none; padding: 20px 0 40px; animation: fadeIn .4s ease; }
+        .question-card { background: #fff; border-radius: 16px; padding: 28px 24px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 16px; }
+        .question-title { font-size: 18px; font-weight: 500; line-height: 1.6; margin-bottom: 24px; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            padding: 16px; border: 1.5px solid #ece7e0; border-radius: 12px; cursor: pointer;
+            transition: all .2s; display: flex; align-items: center; background: #fafaf8;
+        }
+        .option:hover { border-color: var(--gold); background: #fffbf5; }
+        .option.selected { border-color: var(--gold); background: #fffbf5; box-shadow: 0 2px 8px rgba(191,160,101,.15); }
+        .option-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #d0c8be; 
+            margin-right: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .option.selected .option-dot { border-color: var(--gold); }
+        .option.selected .option-dot::after { content: ''; width: 10px; height: 10px; background: var(--gold); border-radius: 50%; }
+        .option-text { font-size: 15px; line-height: 1.5; color: #3e3a36; }
+        .nav-bar { display: flex; gap: 12px; margin-top: 8px; }
+        .btn-back { flex: 1; padding: 14px; border-radius: 10px; border: 1px solid #e0d8cf; background: #fff; 
+            color: #8a8279; font-size: 14px; cursor: pointer; transition: all .2s; letter-spacing: 1px; }
+        .btn-back:active { transform: scale(.97); background: #f5f2ee; }
+        .btn-back:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+        .btn-next { flex: 2; padding: 14px; border-radius: 10px; border: none; background: var(--ink); 
+            color: #fff; font-size: 14px; cursor: pointer; transition: all .2s; letter-spacing: 2px; }
+        .btn-next:active { transform: scale(.97); opacity: .9; }
+        .btn-next:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+        .loading-screen { display: none; text-align: center; padding: 100px 0; }
+        .loader { width: 48px; height: 48px; margin: 0 auto 24px; border: 3px solid #e0d8cf; 
+            border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-size: 14px; color: #8a8279; letter-spacing: 1px; }
+        .result-screen { display: none; padding: 20px 0 40px; animation: fadeIn .6s ease; }
+        .result-hero {
+            text-align: center; padding: 32px 20px; border-radius: 20px; margin-bottom: 24px;
+            position: relative; overflow: hidden; color: #fff;
+        }
+        .result-hero.wood { background: linear-gradient(135deg, #5a8a6a, #7aaa8a); }
+        .result-hero.fire { background: linear-gradient(135deg, #c45c4a, #e07c6a); }
+        .result-hero.earth { background: linear-gradient(135deg, #c9a84c, #e0c06a); }
+        .result-hero.metal { background: linear-gradient(135deg, #6a7a8a, #8a9aaa); }
+        .result-hero.water { background: linear-gradient(135deg, #3a5a7a, #5a7a9a); }
+        .type-badge { display: inline-block; padding: 6px 16px; background: rgba(255,255,255,.2); 
+            border: 1px solid rgba(255,255,255,.4); border-radius: 20px; font-size: 12px; letter-spacing: 2px; margin-bottom: 12px; }
+        .type-name { font-size: 32px; font-weight: 700; margin-bottom: 4px; letter-spacing: 3px; }
+        .type-sub { font-size: 14px; opacity: .9; letter-spacing: 1px; }
+        .result-section { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 16px; 
+            box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .section-title .icon { font-size: 20px; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .tag { padding: 6px 12px; border-radius: 6px; font-size: 13px; background: #f5f2ee; 
+            color: #5c554d; border: 1px solid #ece7e0; }
+        .tag.wood { background: #eef5f0; color: #4a7a5a; border-color: #c5ddd0; }
+        .tag.fire { background: #fdf0ed; color: #a84a3a; border-color: #f5d0c8; }
+        .tag.earth { background: #fbf6e8; color: #9a8030; border-color: #eee4c5; }
+        .tag.metal { background: #eef1f4; color: #5a6a7a; border-color: #cdd5dd; }
+        .tag.water { background: #ebf0f5; color: #3a5a7a; border-color: #c5d5e5; }
+        .desc-text { font-size: 14px; line-height: 1.8; color: #5c554d; }
+        .advice-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+        .advice-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; 
+            justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .advice-content h4 { font-size: 14px; margin-bottom: 4px; }
+        .advice-content p { font-size: 13px; color: #7a7269; line-height: 1.6; }
+        .tea-card { background: #fafaf8; border-radius: 12px; padding: 20px; }
+        .tea-name { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .tea-ingredients { font-size: 13px; color: #7a7269; line-height: 1.8; margin-bottom: 12px; }
+        .tea-method { background: #fff; padding: 12px; border-radius: 8px; font-size: 13px; 
+            color: #5c554d; line-height: 1.6; border-left: 3px solid var(--gold); }
+        .tea-effect { margin-top: 12px; font-size: 13px; color: #7a7269; }
+        .career-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .career-item { background: #fafaf8; padding: 12px; border-radius: 8px; text-align: center; font-size: 13px; }
+        .career-item .emoji { font-size: 24px; margin-bottom: 4px; display: block; }
+        .career-item .label { color: #5c554d; font-weight: 500; }
+        .career-item .desc { color: #9a938a; font-size: 11px; margin-top: 2px; }
+        .relation-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; 
+            border-bottom: 1px solid #f0ebe4; }
+        .relation-item:last-child { border-bottom: none; }
+        .relation-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .relation-text { font-size: 13px; color: #5c554d; line-height: 1.5; flex: 1; }
+        .relation-tag { padding: 2px 8px; border-radius: 4px; font-size: 11px; flex-shrink: 0; }
+        .relation-tag.good { background: #eef5f0; color: #4a7a5a; }
+        .relation-tag.bad { background: #fdf0ed; color: #a84a3a; }
+        .relation-tag.neutral { background: #f5f2ee; color: #7a7269; }
+        .emotion-tip { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+        .emotion-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; 
+            justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .emotion-content h4 { font-size: 14px; margin-bottom: 4px; }
+        .emotion-content p { font-size: 13px; color: #7a7269; line-height: 1.6; }
+        .calendar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .calendar-item { background: #fafaf8; padding: 10px; border-radius: 8px; font-size: 12px; }
+        .calendar-item .season { font-weight: 600; color: #5c554d; margin-bottom: 2px; }
+        .calendar-item .tip { color: #7a7269; line-height: 1.5; }
+        .share-bar { display: flex; gap: 12px; margin-top: 24px; }
+        .share-btn { flex: 1; padding: 14px; border-radius: 10px; border: none; font-size: 14px; 
+            cursor: pointer; transition: all .2s; }
+        .share-btn.primary { background: var(--ink); color: #fff; }
+        .share-btn.secondary { background: #fff; color: var(--ink); border: 1px solid #e0d8cf; }
+        .share-btn:active { transform: scale(.97); }
+        .radar-box { display: flex; justify-content: center; margin: 16px 0; }
+        .radar-legend { display: flex; justify-content: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #7a7269; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="container">
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="logo-mark">五</div>
+            <h1>二十五形人测试</h1>
+            <p class="subtitle">源自《黄帝内经 · 灵枢 · 阴阳二十五人》</p>
+            <div class="classic-quote">
+                <strong>原理：</strong>天地之间有五行，人亦应之。根据你的形体、肤色、性格、情志与对气候的适应性，可推演出属于你的先天体质类型。<br><br>
+                测试完成后，你将获得：详细体质分析 · 全年养生日历 · 专属运动方案 · 情志调理指南 · 养生茶饮配方 · 职业倾向参考 · 人际关系密码
+            </div>
+            <button class="btn-primary" onclick="startQuiz()">开始测试 · 望而知之</button>
+            <p style="margin-top:16px;font-size:12px;color:#9a938a;">约 3 分钟 · 15 道题目</p>
+        </div>
+        <div class="quiz-screen" id="quizScreen">
+            <div class="question-counter" id="questionCounter">第 1 / 15 题</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="question-card">
+                <div class="question-title" id="questionTitle">题目加载中...</div>
+                <div class="options" id="optionsBox"></div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-back" id="btnBack" onclick="goBack()" disabled>上一题</button>
+                <button class="btn-next" id="btnNext" onclick="confirmAndNext()" disabled>下一题</button>
+            </div>
+        </div>
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loader"></div>
+            <div class="loading-text">正在参合阴阳 · 推演五行</div>
+        </div>
+        <div class="result-screen" id="resultScreen">
+            <div class="result-hero" id="resultHero">
+                <div class="type-badge" id="typeBadge">先天体质</div>
+                <div class="type-name" id="typeName">--</div>
+                <div class="type-sub" id="typeSub">--</div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">◆</span> 五行能量雷达</div>
+                <div class="radar-box"><canvas id="radarCanvas" width="280" height="200"></canvas></div>
+                <div class="radar-legend" id="radarLegend"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">◎</span> 你的形神特征</div>
+                <div class="tag-list" id="tagList"></div>
+                <div class="desc-text" id="descText"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">🍵</span> 专属养生茶饮</div>
+                <div id="teaBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">🧘</span> 情志调理指南</div>
+                <div id="emotionBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">🏃</span> 专属运动方案</div>
+                <div id="exerciseBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">📅</span> 全年养生日历</div>
+                <div id="calendarBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">💼</span> 职业倾向参考</div>
+                <div id="careerBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">🤝</span> 人际关系密码</div>
+                <div id="relationBox"></div>
+            </div>
+            <div class="result-section">
+                <div class="section-title"><span class="icon">❖</span> 时令与饮食</div>
+                <div class="desc-text" id="dietText"></div>
+            </div>
+            <div class="share-bar">
+                <button class="share-btn primary" onclick="copyResult()">复制结果</button>
+                <button class="share-btn secondary" onclick="location.reload()">再测一次</button>
+            </div>
+            <p style="text-align:center;margin-top:16px;font-size:11px;color:#b0a99f;">
+                本测试基于《灵枢·阴阳二十五人》传统文化理论设计，仅供文化参考，不构成医疗诊断或治疗建议
+            </p>
+        </div>
+    </div>
+<script>
+const questions=[
+{title:"你的面色/肤色更倾向于哪种？",options:[{text:"偏青绿/苍翠，像草木的颜色",type:"wood"},{text:"偏红润/赤红，像火焰的颜色",type:"fire"},{text:"偏黄润/土黄，像大地的颜色",type:"earth"},{text:"偏白皙/银白，像金属的颜色",type:"metal"},{text:"偏黑沉/深暗，像深水的颜色",type:"water"}]},
+{title:"你的头面轮廓更接近哪种？",options:[{text:"头偏小，脸偏长，整体轮廓修长",type:"wood"},{text:"头偏小，脸偏尖，上宽下窄或上尖下阔",type:"fire"},{text:"头偏大，脸偏圆，饱满丰润，天庭饱满",type:"earth"},{text:"头偏小，脸偏方，棱角分明",type:"metal"},{text:"头偏大，脸偏平，圆润或略显浮肿",type:"water"}]},
+{title:"你的肩背与手足形态更接近哪种？",options:[{text:"肩背宽阔挺直，手脚大小适中或偏小",type:"wood"},{text:"肩背肌肉丰满，手脚偏小",type:"fire"},{text:"肩背匀称好看，腹部偏大，手脚偏小且多肉",type:"earth"},{text:"肩背偏小，身形清瘦利落，手脚纤细",type:"metal"},{text:"肩背偏窄，腹部偏大，手脚多肉或偏大",type:"water"}]},
+{title:"你走路和日常的姿态更像哪种？",options:[{text:"步伐安稳轻柔，举止优雅从容，落地无声",type:"wood"},{text:"走路快速，肩膀晃动，行动风风火火",type:"fire"},{text:"脚步沉稳敦实，走路不紧不慢，体态厚重",type:"earth"},{text:"身形轻快利落，走路带风，精悍冷静",type:"metal"},{text:"走路摇晃缓慢，体态松垮，显得随性慵懒",type:"water"}]},
+{title:"你的核心性格倾向是？",options:[{text:"有才华，爱操心，容易焦虑多思，重情义轻利益",type:"wood"},{text:"有气魄，看淡钱财，多疑多虑，眼光独到但容易心急",type:"fire"},{text:"心态平和，乐于助人，善于团结他人，稳重守信",type:"earth"},{text:"为人清廉，内心冷静，性格刚悍，不轻易流露感情",type:"metal"},{text:"性情温和，不爱运动，容易慵懒浮肿，但感情丰富",type:"water"}]},
+{title:"面对压力时，你的第一反应是？",options:[{text:"容易发脾气，情绪激动，理想主义，嫉恶如仇",type:"wood"},{text:"认真好理论，喜欢思考，性格直执，容易钻牛角尖",type:"fire"},{text:"适应能力强，自我修复快，不急躁，能稳住局面",type:"earth"},{text:"清高自守，冷静分析，不易接近，保持内心距离",type:"metal"},{text:"容易退缩逃避，懦弱犹豫，感觉虚浮无力，逃避冲突",type:"water"}]},
+{title:"哪个季节你的状态最好？",options:[{text:"春天和夏天精神最好，一到秋冬就容易情绪低落、提不起劲",type:"wood"},{text:"夏天最亢奋，但容易上火失眠；秋冬反而冷静舒服",type:"fire"},{text:"夏秋之交（长夏）最舒服，换季时容易疲惫、消化不良",type:"earth"},{text:"秋高气爽时最精神，春夏容易过敏、咳嗽、呼吸道不适",type:"metal"},{text:"冬天精神好、睡得香，夏天容易浮肿、犯困、没力气",type:"water"}]},
+{title:"你的声音给人什么感觉？",options:[{text:"柔和有力，像风吹树叶或敲击木头的声音",type:"wood"},{text:"明亮热烈，像火焰燃烧或夏天的蝉鸣",type:"fire"},{text:"温润浑厚，像大地回响或敲击陶瓮",type:"earth"},{text:"清脆明朗，像金属碰撞或秋天落叶",type:"metal"},{text:"深沉柔和，像流水潺潺或冬日寂静",type:"water"}]},
+{title:"在社交场合中，你更像哪种人？",options:[{text:"待人谦让和蔼，有君子之风，不与人争（大角之人）",type:"wood",sub:"da"},{text:"性格随和，容易顺从他人，好相处（左角/少角之人）",type:"wood",sub:"shao"},{text:"勇于进取，不甘落后，有上进心（钛角/右角之人）",type:"wood",sub:"you"},{text:"正直不阿，原则性强，宁折不弯（判角之人）",type:"wood",sub:"pan"},{text:"柔美稳重，如大树般可靠，从容不迫（上角之人）",type:"wood",sub:"shang"}]},
+{title:"在工作中，你的状态更像？",options:[{text:"踊跃争先，不甘落后，行动力强（右徵之人）",type:"fire",sub:"you"},{text:"多疑谨慎，心思细腻，反复确认（少徵之人）",type:"fire",sub:"shao"},{text:"乐观愉快，怡然自得，不太焦虑（质判之人）",type:"fire",sub:"pan"},{text:"见识直接，务实但不够圆融（太徵/质徵之人）",type:"fire",sub:"tai"},{text:"真实不虚，表里如一，有内核（上徵之人）",type:"fire",sub:"shang"}]},
+{title:"处理人际关系时，你更像？",options:[{text:"和平柔顺，包容力强，像老好人（太宫之人）",type:"earth",sub:"tai"},{text:"时常喜悦，乐观开朗，带动气氛（加宫/左宫之人）",type:"earth",sub:"jia"},{text:"处事圆转，灵活变通，善于协调（少宫之人）",type:"earth",sub:"shao"},{text:"坚韧执著，不怕困难，有毅力（左宫之人）",type:"earth",sub:"zuo"},{text:"敦厚持重，稳重踏实，让人放心（上宫之人）",type:"earth",sub:"shang"}]},
+{title:"面对利益与原则，你更像？",options:[{text:"廉洁自守，品格高洁，不贪小利（釱商之人）",type:"metal",sub:"dai"},{text:"洒脱不拘，性情自在，不为物累（右商之人）",type:"metal",sub:"you"},{text:"明察善断，洞察力强，能看清本质（左商之人）",type:"metal",sub:"zuo"},{text:"严肃庄重，不苟言笑，有威仪（少商之人）",type:"metal",sub:"shao"},{text:"清廉刚悍，冷静自持，有神秘感（上商之人）",type:"metal",sub:"shang"}]},
+{title:"独处时，你的状态更像？",options:[{text:"自信满足，意态自得，享受独处（大羽之人）",type:"water",sub:"da"},{text:"洁身自好，独善其身，不随波逐流（少羽之人）",type:"water",sub:"shao"},{text:"安闲恬静，宁静致远，不焦虑（桎羽之人）",type:"water",sub:"zhi"},{text:"沉静内敛，深藏不露，有神秘感（上羽之人）",type:"water",sub:"shang"},{text:"随和从众，适应环境，不突出（众羽之人）",type:"water",sub:"zhong"}]},
+{title:"你最容易出现哪类身体不适？",options:[{text:"肝胆不适、心脑血管问题、肠胃敏感",type:"wood"},{text:"心脏不适、眼睛干涩、容易失眠急躁",type:"fire"},{text:"心脑供血不足、结石、血脂或血糖问题",type:"earth"},{text:"呼吸系统弱、容易风湿、怕冷、阳气不足",type:"metal"},{text:"容易浮肿、心脏血管不好、妇科或泌尿系统问题",type:"water"}]},
+{title:"你更向往哪种生活方式？",options:[{text:"春天生发，舒展筋骨，亲近自然，户外活动",type:"wood"},{text:"夏天热烈，追求理想，释放能量，充满激情",type:"fire"},{text:"长夏安稳，滋养脾胃，规律生活，三餐定时",type:"earth"},{text:"秋天收敛，清修静养，呼吸吐纳，早睡早起",type:"metal"},{text:"冬天闭藏，养精蓄锐，深沉内守，早睡晚起",type:"water"}]}
+];
+
+const typeData={
+wood:{
+name:"木形人",subName:"上角之人",color:"wood",colorHex:"#5a8a6a",
+tags:["小头长面","大肩背","劳心多忧","重义轻利","春夏精神好"],
+desc:"你属于木形人，禀木气而生，对应足厥阴肝经。性格柔美而稳重，如大树般可靠（经典中称为'佗佗然'）。你有生发向上之气，往往有才情，但容易劳心少力，多忧劳于事。你像一棵树，春天最茂盛，秋冬则需注意收敛。",
+subTypes:{shang:{name:"上角",desc:"标准的木形人，柔美稳重，如大树主干般可靠从容。"},da:{name:"大角",desc:"待人谦让和蔼（经典中称为'遗遗然'），如枝叶扶疏，有君子之风。"},shao:{name:"左角",desc:"性格随和顺从（经典中称为'随随然'），如藤蔓攀援，适应性强。"},you:{name:"钛角",desc:"勇于进取不甘落后（经典中称为'推推然'），如新木抽芽，上进心强。"},pan:{name:"判角",desc:"正直不阿（经典中称为'栝栝然'），如松柏挺立，原则性极强。"}},
+tea:{name:"玫瑰疏肝茶",emoji:"🌹",ingredients:"玫瑰花8朵、陈皮6克、柴胡6克",method:"加入800ml沸水，闷泡10分钟即可饮用。可反复冲泡2-3次。",effect:"疏肝理气、活血止痛、强健脾胃。适合劳心多虑、容易焦虑的木形人。"},
+emotion:[{icon:"🌿",title:"情绪特点",text:"木主怒，最忌抑郁与暴怒。你容易因理想与现实落差而焦虑，或因他人不理解而愤怒。"},{icon:"🧘",title:"压力应对",text:"感到焦虑时，立刻离开当前环境，到户外散步或接触绿色植物。木形人最需要'自然疗愈'。"},{icon:"💡",title:"能量补充",text:"每天预留30分钟'空白时间'，不思考、不计划、不社交，让大脑像树木冬眠一样休息。"}],
+exercise:[{icon:"🌳",title:"推荐运动",text:"太极、八段锦、瑜伽、林间散步、园艺。以舒展、缓慢、与自然接触的运动为主。"},{icon:"⏰",title:"运动时间",text:"早晨（5-7点，大肠经当令）或傍晚（17-19点，肾经当令）最佳。"},{icon:"⚠️",title:"运动禁忌",text:"避免高强度竞技运动、夜间剧烈运动。忌久坐久思，每小时起身活动5分钟。"}],
+calendar:[{season:"春季",tip:"生发之时，宜早睡早起，多食绿色蔬菜。重点养肝，可饮玫瑰疏肝茶。"},{season:"夏季",tip:"生长旺盛，注意防暑。可适度增加运动量，但避免大汗伤阴。"},{season:"长夏",tip:"湿气较重，注意健脾。减少生冷食物，增加薏仁、山药等利湿食材。"},{season:"秋季",tip:"收敛之时，减少酸性食物。注意保暖，防止风寒侵袭肝胆。"},{season:"冬季",tip:"闭藏之时，早睡晚起。减少户外活动，以室内舒缓运动为主。"}],
+career:[{emoji:"🎨",label:"创意策划",desc:"广告/设计"},{emoji:"📚",label:"教育培训",desc:"讲师/顾问"},{emoji:"🔬",label:"研究开发",desc:"科研/创新"},{emoji:"✍️",label:"内容创作",desc:"写作/媒体"},{emoji:"🌱",label:"园艺生态",desc:"农业/环保"},{emoji:"⚖️",label:"法律仲裁",desc:"律师/调解"}],
+relations:[{color:"#c9a84c",text:"与土形人：土能培木，土形人的稳重能滋养你的焦虑，最佳合作伙伴",tag:"相生",tagClass:"good"},{color:"#c45c4a",text:"与火形人：木生火，你能激发火形人的热情，但容易被消耗，注意边界",tag:"相生",tagClass:"good"},{color:"#8a9aaa",text:"与金形人：金克木，金形人的直接可能伤害你的敏感，需要互相理解",tag:"相克",tagClass:"bad"},{color:"#4a6e8a",text:"与水形人：水生木，水形人的包容能滋养你，但两人都偏内敛，需主动沟通",tag:"相生",tagClass:"good"}],
+advice:[{icon:"🌿",title:"情志调摄",text:"木主怒，最忌抑郁与暴怒。宜培养豁达胸襟，多接触自然，借草木生发之气疏解郁结。"},{icon:"🍃",title:"运动建议",text:"宜舒展类运动：太极、八段锦、瑜伽、林间散步。忌久坐久思，以免肝气郁结。"},{icon:"🛏️",title:"作息要点",text:"宜早睡早起，借平旦木气生发。晚上11点前入睡，以养肝胆之气。"},{icon:"⚠️",title:"健康预警",text:"秋冬需防风寒，注意心脑血管与肠胃保养。避免过度饮酒，以防伤肝。"}],
+diet:"五谷宜食麻，五畜宜犬，五果宜李。味宜酸，色宜青。春季为养生主时，可多食绿色蔬菜、芽类食物。秋冬当减少酸性，增加温润之品以固护阳气。"
+},
+fire:{
+name:"火形人",subName:"上徵之人",color:"fire",colorHex:"#c45c4a",
+tags:["锐面小头","肩背肉满","有气轻财","眼光独到","容易心急"],
+desc:"你属于火形人，禀火气而生，对应手少阴心经。为人真实不虚（经典中称为'核核然'），如赤帝之烈。你有气魄、轻财重义，见事明白，但容易多疑多虑、心急。你像一团火，夏天最旺，秋冬需注意涵养。",
+subTypes:{shang:{name:"上徵",desc:"标准的火形人，真实不虚，如火焰之核，表里如一。"},tai:{name:"质徵",desc:"见识直接务实（经典中称为'肌肌然'），如烛光近照，务实但视野需拓宽。"},shao:{name:"少徵",desc:"多疑谨慎（经典中称为'惱惱然'），如烛火摇曳，心思细腻但易焦虑。"},you:{name:"右徵",desc:"踊跃争先不甘落后（经典中称为'鲛鲛然'），如烈火燎原，行动力强。"},pan:{name:"质判",desc:"乐观愉快怡然自得（经典中称为'支支颐颐然'），如炉火暖室，乐天知命。"}},
+tea:{name:"安神宁心茶",emoji:"🌾",ingredients:"炙甘草4克、小麦4克、大枣4克、茯神4克",method:"加入800ml沸水，闷泡10分钟即可饮用。建议下午或睡前饮用。",effect:"补益心气、养心助眠、宁神安躁。适合风风火火、容易失眠急躁的火形人。"},
+emotion:[{icon:"🔥",title:"情绪特点",text:"火主喜，亦主急。你容易大喜大悲，情绪来得快去得也快，但过度兴奋后会突然低落。"},{icon:"🧘",title:"压力应对",text:"感到急躁时，用冷水洗脸或喝一杯温水。火形人最需要'降温'——物理降温往往比心理暗示更有效。"},{icon:"💡",title:"能量补充",text:"每天安排一段'无社交时间'，不回复消息、不见人、不表达，让心火自然沉降。"}],
+exercise:[{icon:"🏊",title:"推荐运动",text:"游泳、慢跑、太极、瑜伽、骑行。以缓和有氧运动为主，避免高温环境下的剧烈运动。"},{icon:"⏰",title:"运动时间",text:"早晨（7-9点，胃经当令）或傍晚（17-19点）最佳。避免正午（11-13点）剧烈运动。"},{icon:"⚠️",title:"运动禁忌",text:"避免高强度间歇训练、烈日下运动、夜间过度兴奋。运动以微汗为度，忌大汗淋漓。"}],
+calendar:[{season:"春季",tip:"生发之时，注意情绪管理。避免过度兴奋，保持心境平和。"},{season:"夏季",tip:"当令之时，精力充沛但易耗散。注意午休，避免过度消耗。"},{season:"长夏",tip:"湿气较重，注意清热利湿。可饮绿豆水、吃苦瓜。"},{season:"秋季",tip:"收敛之时，减少苦味食物。注意保暖，防止寒邪直中。"},{season:"冬季",tip:"闭藏之时，早睡晚起。减少户外活动，注意心脏保暖。"}],
+career:[{emoji:"🎤",label:"演讲主持",desc:"演说/主持"},{emoji:"🎭",label:"表演艺术",desc:"演员/艺人"},{emoji:"📢",label:"市场营销",desc:"品牌/公关"},{emoji:"👥",label:"人力资源",desc:"招聘/培训"},{emoji:"❤️",label:"心理咨询",desc:"咨询/辅导"},{emoji:"🎉",label:"活动策划",desc:"活动/执行"}],
+relations:[{color:"#8a9aaa",text:"与金形人：火克金，你的热情可能让金形人不适，但也能帮你打破僵化",tag:"相克",tagClass:"neutral"},{color:"#5a8a6a",text:"与木形人：木生火，木形人能激发你的创意，但容易一起焦虑，需互相提醒",tag:"相生",tagClass:"good"},{color:"#c9a84c",text:"与土形人：火生土，你能温暖土形人，但土形人的慢节奏可能让你抓狂",tag:"相生",tagClass:"neutral"},{color:"#4a6e8a",text:"与水形人：水克火，水形人的冷静能平衡你，但你也可能觉得被泼冷水",tag:"相克",tagClass:"neutral"}],
+advice:[{icon:"❤️",title:"情志调摄",text:"火主喜，亦主急。最忌大喜大悲与急躁。宜静心养神，读书、习字、听舒缓音乐以降心火。"},{icon:"🏃",title:"运动建议",text:"宜缓和有氧运动：慢跑、游泳、太极。忌剧烈运动与高温环境下的过度消耗。"},{icon:"🛏️",title:"作息要点",text:"宜午休养心（11-13点），晚上避免过度用脑与兴奋。保证充足睡眠以防心气耗散。"},{icon:"⚠️",title:"健康预警",text:"注意心脏与眼科疾病。秋冬为坎，需格外注意保暖，避免寒邪直中。"}],
+diet:"五谷宜食麦，五畜宜羊，五果宜杏。味宜苦，色宜赤。夏季为养生主时，可食苦瓜、莲子、小麦。秋冬当减少苦味，增加温润补肾之品以水火既济。"
+},
+earth:{
+name:"土形人",subName:"上宫之人",color:"earth",colorHex:"#c9a84c",
+tags:["圆面大头","美肩背大腹","乐于助人","善于团结","稳重守信"],
+desc:"你属于土形人，禀土气而生，对应足太阴脾经。性格敦厚持重（经典中称为'敦敦然'），如黄帝之德。你心态平和、乐于助人，善于团结他人，适应能力强，自我修复力好。你像大地，长夏最旺，能承载万物。",
+subTypes:{shang:{name:"上宫",desc:"标准的土形人，敦厚持重，如大地之基，稳重踏实。"},tai:{name:"太宫",desc:"和平柔顺（经典中称为'婉婉然'），如田园之土，温和包容。"},jia:{name:"加宫",desc:"时常喜悦（经典中称为'坎坎然'），如膏腴之地，乐观丰足。"},shao:{name:"少宫",desc:"处事圆转灵活（经典中称为'枢枢然'），如流水之土，善于变通。"},zuo:{name:"左宫",desc:"坚韧执著（经典中称为'兀兀然'），如高山之土，不怕困难。"}},
+tea:{name:"健脾利湿茶",emoji:"🍂",ingredients:"山楂5克、薏仁5克、茯苓5克",method:"加入800ml沸水，闷泡10分钟即可饮用。饭后饮用效果更佳。",effect:"消食导滞、健脾合胃、去湿消油。适合务实稳重、容易消化不良的土形人。"},
+emotion:[{icon:"🏔️",title:"情绪特点",text:"土主思，最忌过度思虑与忧虑。你容易因过度承担责任而焦虑，或因他人不理解而委屈。"},{icon:"🧘",title:"压力应对",text:"感到疲惫时，立刻停止'帮忙'，找一个安静的地方独处。土形人最需要'卸载'——不是休息，是停止付出。"},{icon:"💡",title:"能量补充",text:"每周安排一次'被照顾'的体验：让别人请你吃饭、帮你做事、为你服务。感受'被滋养'而非'滋养他人'。"}],
+exercise:[{icon:"🚶",title:"推荐运动",text:"快走、八段锦、园艺、广场舞、登山。以温和持续的运动为主，注重规律性。"},{icon:"⏰",title:"运动时间",text:"上午（9-11点，脾经当令）最佳。此时脾经气血旺盛，运动有助于健脾。"},{icon:"⚠️",title:"运动禁忌",text:"避免饭后立即运动、久坐不动。每坐一小时起身活动，饭后散步15分钟。"}],
+calendar:[{season:"春季",tip:"生发之时，注意疏肝。避免过度思虑，多接触自然。"},{season:"夏季",tip:"生长旺盛，注意防暑。可适度运动，但避免大汗伤脾。"},{season:"长夏",tip:"当令之时，健脾最佳。注意饮食规律，可常食山药、红枣。"},{season:"秋季",tip:"收敛之时，减少甘腻食物。注意防燥，增加润肺食材。"},{season:"冬季",tip:"闭藏之时，早睡晚起。减少户外活动，以室内运动为主。"}],
+career:[{emoji:"🏥",label:"医疗护理",desc:"护士/护理"},{emoji:"📋",label:"行政管理",desc:"行政/后勤"},{emoji:"🏦",label:"财务会计",desc:"财务/审计"},{emoji:"🏫",label:"教育管理",desc:"教务/管理"},{emoji:"🍳",label:"餐饮烘焙",desc:"厨师/烘焙"},{emoji:"🏠",label:"房产物业",desc:"物业/中介"}],
+relations:[{color:"#4a6e8a",text:"与水形人：土克水，你能给水形人安全感，但水形人的情绪可能让你疲惫",tag:"相克",tagClass:"neutral"},{color:"#5a8a6a",text:"与木形人：木克土，木形人的理想主义可能让你不安，但你能帮他们落地",tag:"相克",tagClass:"neutral"},{color:"#c45c4a",text:"与火形人：火生土，火形人的热情能温暖你，是你最好的精神补给",tag:"相生",tagClass:"good"},{color:"#8a9aaa",text:"与金形人：土生金，你能支持金形人，但金形人的冷静可能让你觉得疏离",tag:"相生",tagClass:"neutral"}],
+advice:[{icon:"🌾",title:"情志调摄",text:"土主思，最忌过度思虑与忧虑。宜培养兴趣爱好，转移思虑，保持心情愉悦。"},{icon:"🚶",title:"运动建议",text:"宜温和持续运动：快走、八段锦、园艺。忌久坐伤脾，每坐一小时当起身活动。"},{icon:"🛏️",title:"作息要点",text:"宜规律三餐，定时定量。长夏（夏秋之交）最宜调养，注意防潮防湿。"},{icon:"⚠️",title:"健康预警",text:"注意心脑病、结石、血脂问题。春夏之交易感湿邪，需注意脾胃运化。"}],
+diet:"五谷宜食稷，五畜宜牛，五果宜枣。味甘，色黄。长夏为养生主时，可食小米、南瓜、山药、红枣。春夏当减少甘腻，增加清淡利湿之品以助运化。"
+},
+metal:{
+name:"金形人",subName:"上商之人",color:"metal",colorHex:"#8a9aaa",
+tags:["方面小头","小肩背","为人清廉","冷静刚悍","感情内守"],
+desc:"你属于金形人，禀金气而生，对应手太阴肺经。为人清廉，冷静刚悍（经典中称为'敦敦然'），如白帝之肃。你多天资聪明，感情内守，清高气傲，富有神秘感。你像金属，秋天最利，性刚而脆。",
+subTypes:{shang:{name:"上商",desc:"标准的金形人，清廉刚悍，冷静自持，有神秘感。"},dai:{name:"釱商",desc:"廉洁自守（经典中称为'廉廉然'），如精金美玉，品格高洁。"},you:{name:"右商",desc:"洒脱不拘（经典中称为'脱脱然'），如金石之音，清越自在。"},zuo:{name:"左商",desc:"明察善断（经典中称为'监监然'），如金镜照物，洞察秋毫。"},shao:{name:"少商",desc:"严肃庄重（经典中称为'严严然'），如钟鼎之器，端庄威仪。"}},
+tea:{name:"润肺祛燥茶",emoji:"🌸",ingredients:"百合6克、银耳4克、莲子6颗、麦门冬6克",method:"加入800ml沸水，闷泡10分钟即可饮用。可加入少量冰糖调味。",effect:"生津润肺、补气化燥、预防感冒。适合理智冷静、容易呼吸道不适的金形人。"},
+emotion:[{icon:"⚔️",title:"情绪特点",text:"金主悲忧，最忌过度悲伤与压抑。你容易因完美主义而自我批评，或因他人不达标而失望。"},{icon:"🧘",title:"压力应对",text:"感到压抑时，进行高强度运动（拳击、跑步）或整理房间。金形人最需要'释放'——通过物理行动清空情绪。"},{icon:"💡",title:"能量补充",text:"每周安排一次'无目的社交'：不带目标、不带评价、不带建议，只是倾听和陪伴。练习'不分析'。"}],
+exercise:[{icon:"🏋️",title:"推荐运动",text:"游泳、慢跑、呼吸吐纳、瑜伽、拳击。以呼吸类和力量类运动为主，增强肺活量。"},{icon:"⏰",title:"运动时间",text:"早晨（5-7点，大肠经当令）或下午（15-17点，膀胱经当令）最佳。"},{icon:"⚠️",title:"运动禁忌",text:"避免雾霾天户外运动、过度憋气。注意保暖，防止寒邪从皮毛而入。"}],
+calendar:[{season:"春季",tip:"生发之时，注意疏肝。避免过度收敛，适当增加社交活动。"},{season:"夏季",tip:"生长旺盛，注意防暑。可适度运动，但避免大汗伤阳。"},{season:"长夏",tip:"湿气较重，注意健脾。减少辛散食物，增加甘温食材。"},{season:"秋季",tip:"当令之时，养肺最佳。注意保暖，可常食百合、银耳。"},{season:"冬季",tip:"闭藏之时，早睡晚起。减少户外活动，注意呼吸道防护。"}],
+career:[{emoji:"💻",label:"技术研发",desc:"编程/架构"},{emoji:"📊",label:"数据分析",desc:"数据/策略"},{emoji:"⚖️",label:"法律法务",desc:"律师/法务"},{emoji:"🔍",label:"审计风控",desc:"审计/风控"},{emoji:"🏗️",label:"工程建筑",desc:"工程/设计"},{emoji:"🔬",label:"科学研究",desc:"科研/实验"}],
+relations:[{color:"#c45c4a",text:"与火形人：火克金，火形人的热情可能让你不适，但也能帮你打破僵化",tag:"相克",tagClass:"neutral"},{color:"#c9a84c",text:"与土形人：土生金，土形人的支持是你最坚实的后盾，最佳后勤伙伴",tag:"相生",tagClass:"good"},{color:"#4a6e8a",text:"与水形人：金生水，你能给水形人方向，但水形人的情绪化可能让你困惑",tag:"相生",tagClass:"neutral"},{color:"#5a8a6a",text:"与木形人：金克木，你的直接可能伤害木形人，需要练习'温和表达'",tag:"相克",tagClass:"bad"}],
+advice:[{icon:"🍂",title:"情志调摄",text:"金主悲忧，最忌过度悲伤与压抑。宜培养豁达，多晒太阳，以金气之收敛勿过度内耗。"},{icon:"🏋️",title:"运动建议",text:"宜呼吸类运动：游泳、慢跑、呼吸吐纳、瑜伽。重点锻炼肺活量，增强卫气。"},{icon:"🛏️",title:"作息要点",text:"宜早睡早起，与鸡俱兴。秋季为养生主时，注意保暖，避免寒邪从皮毛而入。"},{icon:"⚠️",title:"健康预警",text:"注意肺呼吸系统、风湿寒性病。春夏阳气不足时易感外邪，需慎防风寒。"}],
+diet:"五谷宜食黍，五畜宜鸡，五果宜桃。味辛，色白。秋季为养生主时，可食百合、银耳、杏仁、鸡肉。春夏当减少辛散，增加甘温益气之品以固护肺卫。"
+},
+water:{
+name:"水形人",subName:"上羽之人",color:"water",colorHex:"#4a6e8a",
+tags:["面平大头","小肩大腹","性情平和","不爱运动","感情丰富"],
+desc:"你属于水形人，禀水气而生，对应足少阴肾经。性情平和，沉静内敛（经典中称为'汗汗然'），如黑帝之藏。你少运动，易虚浮肿胀，情惰懦弱但感情丰富。你像水，冬天最宜，性柔而潜。",
+subTypes:{shang:{name:"上羽",desc:"标准的水形人，沉静内敛，如深水静流，深藏不露。"},da:{name:"大羽",desc:"自信满足（经典中称为'颊颊然'），如深渊静水，意态自得。"},shao:{name:"少羽",desc:"洁身自好（经典中称为'洁洁然'），如清泉出山，品性高洁。"},zhi:{name:"桎羽",desc:"安闲恬静（经典中称为'安安然'），如寒潭止水，宁静致远。"},zhong:{name:"众羽",desc:"随和从众，如百川归海，适应环境，不突出。"}},
+tea:{name:"补肾养生茶",emoji:"🌊",ingredients:"黑豆5克、杜仲5克、枸杞5克",method:"加入800ml沸水，闷泡10分钟即可饮用。可反复冲泡至味淡。",effect:"补益肝肾、利水活血、改善循环。适合心思细腻、容易疲劳的水形人。"},
+emotion:[{icon:"🌊",title:"情绪特点",text:"水主恐惊，最忌惊恐与过度压力。你容易因未知而焦虑，或因冲突而逃避，情绪像水一样起伏不定。"},{icon:"🧘",title:"压力应对",text:"感到恐惧时，写下最坏的结果，然后写下应对方案。水形人最需要'具象化'——把模糊的恐惧变成具体的文字。"},{icon:"💡",title:"能量补充",text:"每天做一件'微小但确定'的事：整理桌面、浇花、散步。用水形人的'渗透力'而非'爆发力'积累能量。"}],
+exercise:[{icon:"🏊",title:"推荐运动",text:"游泳、太极、散步、水中瑜伽、冥想。以水中或低冲击运动为主，忌大汗伤阳。"},{icon:"⏰",title:"运动时间",text:"下午（17-19点，肾经当令）最佳。此时肾经气血旺盛，运动有助于补肾。"},{icon:"⚠️",title:"运动禁忌",text:"避免高强度运动、大汗伤阳。运动以微汗为度，注意腰膝保暖。"}],
+calendar:[{season:"春季",tip:"生发之时，注意助阳。适当增加户外活动，但避免过度消耗。"},{season:"夏季",tip:"生长旺盛，注意防暑。可适度游泳，但避免冷水刺激。"},{season:"长夏",tip:"湿气较重，注意利湿。减少咸寒食物，增加辛甘发散食材。"},{season:"秋季",tip:"收敛之时，注意养肺。减少咸寒，增加温润食材。"},{season:"冬季",tip:"当令之时，养肾最佳。早睡晚起，必待日光。注意腰膝保暖。"}],
+career:[{emoji:"🎨",label:"艺术创作",desc:"绘画/音乐"},{emoji:"📖",label:"文学写作",desc:"作家/编辑"},{emoji:"🔮",label:"心理咨询",desc:"咨询/疗愈"},{emoji:"🌊",label:"海洋水利",desc:"海洋/水利"},{emoji:"📷",label:"摄影摄像",desc:"摄影/影视"},{emoji:"🧪",label:"化学研究",desc:"化学/实验"}],
+relations:[{color:"#5a8a6a",text:"与木形人：水生木，你能滋养木形人，但两人都偏内敛，需主动建立连接",tag:"相生",tagClass:"good"},{color:"#c9a84c",text:"与土形人：土克水，土形人的稳定能约束你的散漫，但可能让你觉得被限制",tag:"相克",tagClass:"neutral"},{color:"#8a9aaa",text:"与金形人：金生水，金形人的理性能给你方向，是你最好的思维伙伴",tag:"相生",tagClass:"good"},{color:"#c45c4a",text:"与火形人：水克火，你能平衡火形人，但火形人的急躁可能让你想逃避",tag:"相克",tagClass:"neutral"}],
+advice:[{icon:"❄️",title:"情志调摄",text:"水主恐惊，最忌惊恐与过度压力。宜培养定力，冥想、静坐、书法以安神定志。"},{icon:"🏊",title:"运动建议",text:"宜水中或低冲击运动：游泳、太极、散步。忌大汗伤阳，运动以微汗为度。"},{icon:"🛏️",title:"作息要点",text:"宜早睡晚起，必待日光。冬季为养生主时，注意保暖避寒，尤其护住腰膝。"},{icon:"⚠️",title:"健康预警",text:"注意中风、心脏血管、妇科或水肿问题。春夏阳气升发时，需防虚阳外越。"}],
+diet:"五谷宜食大豆，五畜宜猪，五果宜栗。味咸，色黑。冬季为养生主时，可食黑豆、海带、核桃、板栗。春夏当减少咸寒，增加辛甘发散之品以助阳气升发。"
+}
+};
+
+let currentQ=0,selectedIdx=-1;
+const scores={wood:0,fire:0,earth:0,metal:0,water:0};
+const subScores={wood:{},fire:{},earth:{},metal:{},water:{}};
+const history=[];
+
+function startQuiz(){document.getElementById('welcomeScreen').classList.add('hidden');document.getElementById('quizScreen').style.display='block';renderQuestion();}
+function renderQuestion(){
+    const q=questions[currentQ];
+    document.getElementById('questionCounter').textContent=`第 ${currentQ+1} / ${questions.length} 题`;
+    document.getElementById('progressFill').style.width=`${(currentQ/questions.length)*100}%`;
+    document.getElementById('questionTitle').textContent=q.title;
+    const box=document.getElementById('optionsBox');box.innerHTML='';
+    q.options.forEach((opt,idx)=>{
+        const div=document.createElement('div');div.className='option';
+        div.innerHTML=`<div class="option-dot"></div><div class="option-text">${opt.text}</div>`;
+        div.onclick=()=>selectOption(idx);if(selectedIdx===idx)div.classList.add('selected');box.appendChild(div);
+    });
+    updateNavButtons();
+}
+function selectOption(idx){
+    selectedIdx=idx;
+    document.querySelectorAll('.option').forEach((o,i)=>{if(i===idx)o.classList.add('selected');else o.classList.remove('selected');});
+    updateNavButtons();
+}
+function updateNavButtons(){
+    document.getElementById('btnBack').disabled=currentQ===0;
+    document.getElementById('btnNext').disabled=selectedIdx===-1;
+    document.getElementById('btnNext').textContent=currentQ===questions.length-1?'查看结果':'下一题';
+}
+function confirmAndNext(){
+    if(selectedIdx===-1)return;
+    const q=questions[currentQ],sel=q.options[selectedIdx];
+    history.push({idx:selectedIdx,type:sel.type,sub:sel.sub||null});
+    scores[sel.type]++;if(sel.sub)subScores[sel.type][sel.sub]=(subScores[sel.type][sel.sub]||0)+1;
+    currentQ++;selectedIdx=-1;
+    if(currentQ<questions.length)renderQuestion();else showLoading();
+}
+function goBack(){
+    if(currentQ===0||history.length===0)return;
+    currentQ--;const last=history.pop();
+    scores[last.type]--;
+    if(last.sub){subScores[last.type][last.sub]--;if(subScores[last.type][last.sub]<=0)delete subScores[last.type][last.sub];}
+    selectedIdx=last.idx;renderQuestion();
+}
+function showLoading(){document.getElementById('quizScreen').classList.add('hidden');document.getElementById('loadingScreen').style.display='block';setTimeout(()=>calculateResult(),1800);}
+function calculateResult(){
+    let mainType='wood',maxScore=-1;
+    for(const t in scores){if(scores[t]>maxScore){maxScore=scores[t];mainType=t;}}
+    const subs=subScores[mainType];let subKey='shang',subMax=-1;
+    for(const s in subs){if(subs[s]>subMax){subMax=subs[s];subKey=s;}}
+    if(subMax<=0)subKey='shang';showResult(mainType,subKey);
+}
+function showResult(main,sub){
+    document.getElementById('loadingScreen').classList.add('hidden');
+    document.getElementById('resultScreen').style.display='block';
+    const d=typeData[main],subInfo=d.subTypes[sub]||d.subTypes['shang'];
+    document.getElementById('resultHero').className='result-hero '+d.color;
+    document.getElementById('typeBadge').textContent=`先天体质 · ${d.name}`;
+    document.getElementById('typeName').textContent=subInfo.name+'之人';
+    document.getElementById('typeSub').textContent=subInfo.desc;
+
+    const tagBox=document.getElementById('tagList');tagBox.innerHTML='';
+    d.tags.forEach(t=>{const sp=document.createElement('span');sp.className='tag '+d.color;sp.textContent=t;tagBox.appendChild(sp);});
+    document.getElementById('descText').textContent=d.desc+'\n\n'+'【亚型特征】'+subInfo.desc;
+
+    document.getElementById('teaBox').innerHTML=`<div class="tea-card"><div class="tea-name" style="color:${d.colorHex}">${d.tea.emoji} ${d.tea.name}</div><div class="tea-ingredients"><strong>配方：</strong>${d.tea.ingredients}</div><div class="tea-method"><strong>做法：</strong>${d.tea.method}</div><div class="tea-effect"><strong>功效：</strong>${d.tea.effect}</div></div>`;
+
+    const emotionBox=document.getElementById('emotionBox');emotionBox.innerHTML='';
+    d.emotion.forEach(e=>{const item=document.createElement('div');item.className='emotion-tip';item.innerHTML=`<div class="emotion-icon" style="background:${d.colorHex}15;color:${d.colorHex}">${e.icon}</div><div class="emotion-content"><h4>${e.title}</h4><p>${e.text}</p></div>`;emotionBox.appendChild(item);});
+
+    const exerciseBox=document.getElementById('exerciseBox');exerciseBox.innerHTML='';
+    d.exercise.forEach(e=>{const item=document.createElement('div');item.className='advice-item';item.innerHTML=`<div class="advice-icon" style="background:${d.colorHex}15;color:${d.colorHex}">${e.icon}</div><div class="advice-content"><h4>${e.title}</h4><p>${e.text}</p></div>`;exerciseBox.appendChild(item);});
+
+    const calendarBox=document.getElementById('calendarBox');calendarBox.innerHTML='<div class="calendar-grid">'+d.calendar.map(c=>`<div class="calendar-item"><div class="season" style="color:${d.colorHex}">${c.season}</div><div class="tip">${c.tip}</div></div>`).join('')+'</div>';
+
+    document.getElementById('careerBox').innerHTML='<div class="career-grid">'+d.career.map(c=>`<div class="career-item"><span class="emoji">${c.emoji}</span><div class="label">${c.label}</div><div class="desc">${c.desc}</div></div>`).join('')+'</div>';
+
+    const relationBox=document.getElementById('relationBox');relationBox.innerHTML='';
+    d.relations.forEach(r=>{const item=document.createElement('div');item.className='relation-item';item.innerHTML=`<div class="relation-dot" style="background:${r.color}"></div><div class="relation-text">${r.text}</div><div class="relation-tag ${r.tagClass}">${r.tag}</div>`;relationBox.appendChild(item);});
+
+    document.getElementById('dietText').textContent=d.diet;
+    drawRadar();drawLegend();
+}
+function drawRadar(){
+    const cvs=document.getElementById('radarCanvas'),ctx=cvs.getContext('2d');
+    const w=cvs.width,h=cvs.height,cx=w/2,cy=h/2+10,r=70;
+    const types=['wood','fire','earth','metal','water'],labels=['木','火','土','金','水'],colors=['#5a8a6a','#c45c4a','#c9a84c','#8a9aaa','#4a6e8a'];
+    ctx.clearRect(0,0,w,h);
+    for(let i=1;i<=4;i++){ctx.beginPath();ctx.strokeStyle='#ece7e0';ctx.lineWidth=1;
+        for(let j=0;j<5;j++){const a=(Math.PI*2/5)*j-Math.PI/2,x=cx+Math.cos(a)*(r*i/4),y=cy+Math.sin(a)*(r*i/4);if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+        ctx.closePath();ctx.stroke();}
+    for(let j=0;j<5;j++){const a=(Math.PI*2/5)*j-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.strokeStyle='#ece7e0';ctx.stroke();}
+    const maxVal=Math.max(...Object.values(scores),1),data=types.map(t=>scores[t]/maxVal);
+    ctx.beginPath();data.forEach((val,i)=>{const a=(Math.PI*2/5)*i-Math.PI/2,x=cx+Math.cos(a)*(r*val),y=cy+Math.sin(a)*(r*val);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+    ctx.closePath();ctx.fillStyle='rgba(191,160,101,0.15)';ctx.fill();ctx.strokeStyle='#bfa065';ctx.lineWidth=2;ctx.stroke();
+    data.forEach((val,i)=>{const a=(Math.PI*2/5)*i-Math.PI/2;ctx.beginPath();ctx.arc(cx+Math.cos(a)*(r*val),cy+Math.sin(a)*(r*val),4,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();});
+    ctx.font='12px sans-serif';ctx.fillStyle='#5c554d';ctx.textAlign='center';ctx.textBaseline='middle';
+    labels.forEach((lab,i)=>{const a=(Math.PI*2/5)*i-Math.PI/2;ctx.fillText(lab,cx+Math.cos(a)*(r+22),cy+Math.sin(a)*(r+22));});
+}
+function drawLegend(){
+    const box=document.getElementById('radarLegend');
+    box.innerHTML=[{k:'木',c:'#5a8a6a',s:scores['wood']},{k:'火',c:'#c45c4a',s:scores['fire']},{k:'土',c:'#c9a84c',s:scores['earth']},{k:'金',c:'#8a9aaa',s:scores['metal']},{k:'水',c:'#4a6e8a',s:scores['water']}].map(t=>`<div class="legend-item"><div class="dot" style="background:${t.c}"></div><span>${t.k} ${t.s}分</span></div>`).join('');
+}
+function copyResult(){
+    const name=document.getElementById('typeName').textContent,sub=document.getElementById('typeSub').textContent;
+    const text=`【黄帝内经·二十五形人测试】\n我的先天体质是：${name}\n${sub}\n\n快来测测你的先天体质吧！`;
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>alert('结果已复制，快去分享吧！'));}else{
+        const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('结果已复制，快去分享吧！');
+    }
+}
+</script>
+</body>
+</html>
